@@ -1,5 +1,5 @@
-#if defined(CROWPANEL7)
-#include "crowpanel7_rgb.h"
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+#include "rgb_panel.h"
 #include <Arduino.h>
 #include <esp_lcd_panel_rgb.h>
 #include <esp_lcd_panel_ops.h>
@@ -13,13 +13,16 @@ static esp_lcd_panel_handle_t s_panel = nullptr;
 // One panel line of RGB565 in internal RAM, for fills and the direct-draw net.
 static uint16_t* s_line = nullptr;
 
-bool crowPanelUp() { return s_panel != nullptr; }
+bool rgbPanelUp() { return s_panel != nullptr; }
 
-bool crowPanelBegin() {
+bool rgbPanelBegin() {
     if (s_panel) return true;
 
     esp_lcd_rgb_panel_config_t cfg = {};
-    cfg.clk_src = LCD_CLK_SRC_PLL160M;     // 160 / 16 MHz = 10, an integer divider
+    // The LCD peripheral's divider is fractional (div_num + div_b/div_a), so
+    // both boards' clocks come off PLL160M: 160/16 = 10 exactly here, and
+    // 160/13 = 12.31 on the Freenove FNK0115Q.
+    cfg.clk_src = LCD_CLK_SRC_PLL160M;
     cfg.timings.pclk_hz = LCD_PCLK_HZ;
     cfg.timings.h_res = PANEL_W;
     cfg.timings.v_res = PANEL_H;
@@ -62,25 +65,25 @@ bool crowPanelBegin() {
 
     s_line = (uint16_t*)heap_caps_malloc(PANEL_W * sizeof(uint16_t),
                                          MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-    crowPanelFillRect(0, 0, PANEL_W, PANEL_H, 0x0000);
+    rgbPanelFillRect(0, 0, PANEL_W, PANEL_H, 0x0000);
     Serial.printf("[panel] %dx%d RGB via esp_lcd (IDF driver), pclk %ld Hz\n",
                   PANEL_W, PANEL_H, (long)LCD_PCLK_HZ);
     return true;
 }
 
-void crowPanelWriteRows(int y, int n, const uint16_t* data) {
+void rgbPanelWriteRows(int y, int n, const uint16_t* data) {
     if (!s_panel || n <= 0 || y < 0 || y + n > PANEL_H) return;
     // x_end / y_end are EXCLUSIVE in this driver.
     esp_lcd_panel_draw_bitmap(s_panel, 0, y, PANEL_W, y + n, data);
 }
 
-void crowPanelWriteRect(int x, int y, int w, int h, const uint16_t* data) {
+void rgbPanelWriteRect(int x, int y, int w, int h, const uint16_t* data) {
     if (!s_panel || w <= 0 || h <= 0) return;
     if (x < 0 || y < 0 || x + w > PANEL_W || y + h > PANEL_H) return;
     esp_lcd_panel_draw_bitmap(s_panel, x, y, x + w, y + h, data);
 }
 
-void crowPanelFillRect(int x, int y, int w, int h, uint16_t color) {
+void rgbPanelFillRect(int x, int y, int w, int h, uint16_t color) {
     if (!s_panel || !s_line || w <= 0 || h <= 0) return;
     if (x < 0) { w += x; x = 0; }
     if (y < 0) { h += y; y = 0; }
@@ -119,11 +122,11 @@ void crowVsyncStatsReset() { noInterrupts(); s_vsMin = 0xFFFFFFFF; s_vsMax = 0; 
 void crowVsyncStats(uint32_t& lo, uint32_t& hi, uint32_t& n) { noInterrupts(); lo = s_vsMin; hi = s_vsMax; n = s_vsCount; interrupts(); }
 
 #if defined(CROWPANEL7_PANELTEST)
-#include "crowpanel7_backlight.h"
+#include "rgb_backlight.h"
 #include <Wire.h>
 #include <Preferences.h>
 
-void crowPanelTest() {
+void rgbPanelTest() {
     Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, I2C_HZ);
     delay(20);
     Serial.println(F("[test] I2C scan:"));
@@ -131,20 +134,20 @@ void crowPanelTest() {
         Wire.beginTransmission(a);
         if (Wire.endTransmission() == 0) Serial.printf("[test]   0x%02X answered\n", a);
     }
-    CrowBL::begin();
-    CrowBL::set(255);
-    if (!crowPanelUp()) { Serial.println(F("[test] panel never came up")); for (;;) delay(1000); }
+    RgbBL::begin();
+    RgbBL::set(255);
+    if (!rgbPanelUp()) { Serial.println(F("[test] panel never came up")); for (;;) delay(1000); }
 
     // Bars left to right: RED GREEN BLUE WHITE BLACK. BLUE GREEN RED means
     // the data-line order is reversed -- blue must be d0.
     const uint16_t bars[5] = { 0xF800, 0x07E0, 0x001F, 0xFFFF, 0x0000 };
     const int bw = PANEL_W / 5;
-    for (int i = 0; i < 5; i++) crowPanelFillRect(i * bw, 0, bw, PANEL_H - 80, bars[i]);
+    for (int i = 0; i < 5; i++) rgbPanelFillRect(i * bw, 0, bw, PANEL_H - 80, bars[i]);
     Serial.println(F("[test] bars, left to right: RED GREEN BLUE WHITE BLACK"));
     // A one-pixel grid: a drifting moire here is a pixel clock running away.
-    crowPanelFillRect(0, PANEL_H - 80, PANEL_W, 80, 0x0000);
-    for (int x = 0; x < PANEL_W; x += 2) crowPanelFillRect(x, PANEL_H - 80, 1, 40, 0xFFFF);
-    for (int y = PANEL_H - 40; y < PANEL_H; y += 2) crowPanelFillRect(0, y, PANEL_W, 1, 0xFFFF);
+    rgbPanelFillRect(0, PANEL_H - 80, PANEL_W, 80, 0x0000);
+    for (int x = 0; x < PANEL_W; x += 2) rgbPanelFillRect(x, PANEL_H - 80, 1, 40, 0xFFFF);
+    for (int y = PANEL_H - 40; y < PANEL_H; y += 2) rgbPanelFillRect(0, y, PANEL_W, 1, 0xFFFF);
 
     crowVsyncWatchBegin();
     delay(200);
@@ -169,4 +172,4 @@ void crowPanelTest() {
     }
 }
 #endif
-#endif  // CROWPANEL7
+#endif  // CROWPANEL7 || FNK0115Q

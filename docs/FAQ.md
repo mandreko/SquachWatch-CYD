@@ -50,6 +50,7 @@ Everything on the [web flasher](https://squachwatch.com/), with the names it use
 | RL Phantom 2.4" (ESP32-2432S024R) | Resistive | Yes | Only the resistive one (R). The capacitive one isn't on the flasher. |
 | Freenove ESP32-S3 2.8" (FNK0104) | Capacitive | Yes | The release notes name the FNK0104B, the touch version. |
 | Elecrow CrowPanel Advance 7.0 | Capacitive | BETA | Draws the small-screen layout doubled. Has a buzzer. Notes in [CROWPANEL7.md](CROWPANEL7.md). |
+| Freenove ESP32-S3 Display 5.0" (FNK0115Q) | Capacitive | Test list (`?lab=1`) | 800×480 RGB panel, drawn at 400×240 doubled. Has a speaker. Until a unit has been benched. Notes in [FNK0115Q.md](FNK0115Q.md). |
 | RockBase NM-CYD-C5 2.8" (ESP32-C5) | Resistive | Yes | The only board that scans 5 GHz WiFi too. Contributed by quietradio. Notes in [NM-CYD-C5.md](NM-CYD-C5.md). |
 | M5Stack StickS3 | None, two buttons | Yes | Tiny 1.14" screen, landscape only. Front click next, front hold select, side click back, side hold home. Shake and knock poke Squachy. Controls in [SMALL-BOARDS.md](SMALL-BOARDS.md). |
 | M5Stack Cardputer ADV | None, keyboard | Yes | Not the original Cardputer. Arrows move, ENTER presses, ESC goes back, hold ESC for home, letters are hotkeys. Optional EXT screen and Grove GPS for wardriving. Controls in [SMALL-BOARDS.md](SMALL-BOARDS.md). |
@@ -93,7 +94,7 @@ Want to build from source instead? Grab [PlatformIO](https://platformio.org/) an
 Go to **Settings > SYSTEM > UPDATE FIRMWARE**. The screen shows the version you're running and offers:
 
 - **UPDATE OVER WIFI.** Joins one of your saved WiFi networks (or asks you to pick one and type the password), checks squachwatch.com, and shows UPDATE AVAILABLE or YOU'RE UP TO DATE. Tap INSTALL. Detection and Bluetooth stay off until the board restarts.
-- **UPDATE OVER BLUETOOTH (BETA).** Only on the S3 boards (T-Watch, StickS3, Cardputer ADV, Freenove S3, T-Deck Plus, CrowPanel); the CYDs dropped it in v1.22.0 to free up memory. Open [squachwatch.com/update](https://squachwatch.com/update/) in Chrome or Edge on a computer, or Chrome on Android, and type the code the board shows. Brave blocks website Bluetooth, and iPhone and iPad browsers can't do it at all.
+- **UPDATE OVER BLUETOOTH (BETA).** Only on the S3 boards (T-Watch, StickS3, Cardputer ADV, Freenove S3, T-Deck Plus, CrowPanel, Freenove 5.0"); the CYDs dropped it in v1.22.0 to free up memory. Open [squachwatch.com/update](https://squachwatch.com/update/) in Chrome or Edge on a computer, or Chrome on Android, and type the code the board shows. Brave blocks website Bluetooth, and iPhone and iPad browsers can't do it at all.
 - **UPDATE SQUAD.** Once one board is updated, this tells every squad board in range to update to the same version. More on that in [SquachMesh and squads](#squachmesh-and-squads).
 - **SWITCH TO.** Goes back to the version in the other firmware slot. Your settings stay. (Not on the classic ESP32 CYDs from v1.54.0: they have one big slot and a small updater, so there is no second copy to switch to.)
 
@@ -163,7 +164,7 @@ Be honest with yourself about what the PIN does: it stops a snoop who picks the 
 
 **The T-Deck Plus** does POCKET MODE on its trackball: hold it down for 2 seconds and the screen goes dark; press it to wake.
 
-**The speaker.** The Freenove ESP32-S3 2.8" and 3.5", the T-Deck Plus, the StickS3 and the Cardputer ADV have one (on the Cardputer it plays short tones). SOUND in Settings is OFF (the default), ALERTS (a device you've never seen, a watch-list hit, a low battery) or ALL (those plus a squad message, a visitor, throws and landings, C1iPPY, the toaster and the lamp noticing the cable). VOLUME is 0-100% on its - and + buttons; each press plays a sample. Nothing plays while the screen is dimmed or at night (11 pm to 5 am), except a watch-list hit.
+**The speaker.** The Freenove ESP32-S3 2.8" and 3.5" and 5.0", the T-Deck Plus, the StickS3 and the Cardputer ADV have one (on the Cardputer it plays short tones). SOUND in Settings is OFF (the default), ALERTS (a device you've never seen, a watch-list hit, a low battery) or ALL (those plus a squad message, a visitor, throws and landings, C1iPPY, the toaster and the lamp noticing the cable). VOLUME is 0-100% on its - and + buttons; each press plays a sample. Nothing plays while the screen is dimmed or at night (11 pm to 5 am), except a watch-list hit.
 
 **The battery lamp.** On the Freenove ESP32-S3 2.8" and 3.5" and the T-Watch, a little lava lamp under the menu button is the battery: the lava is the charge. On the cable, bubbles stream up and a rainbow runs through the cap and base; under 10% it flickers. The Freenove boards work out the cable from the battery voltage jumping when you plug in, so it can take a few seconds to notice. Boards with no battery don't show a lamp. Rather not have it? **Settings → APPEARANCE → LAVA LAMP: OFF**.
 
@@ -180,7 +181,7 @@ The DIYmalls JC2432W328C has a physical BAT connector and battery switch, but th
 
 Mostly no. The exceptions:
 
-- **Boards with a speaker** (the Freenove ESP32-S3 2.8" and 3.5", the T-Deck Plus, the StickS3 and the Cardputer ADV). **SOUND** in Settings is OFF until you change it; see [the speaker](#battery-and-power) above. On the T-Deck, **MESSAGE SOUND** in LORA SETTINGS is the ding for a new LoRa message.
+- **Boards with a speaker** (the Freenove ESP32-S3 2.8", 3.5" and 5.0", the T-Deck Plus, the StickS3 and the Cardputer ADV). **SOUND** in Settings is OFF until you change it; see [the speaker](#battery-and-power) above. On the T-Deck, **MESSAGE SOUND** in LORA SETTINGS is the ding for a new LoRa message.
 - **The T-Watch buzzes.** A double tap per alert (at most one every 10 seconds), three long buzzes for a device you're watching, and one buzz for a new LoRa message. **BUZZ** in WATCH SETTINGS sets it to OFF, HIGH, MED (the default) or LOW.
 - **The CrowPanel 7" has a buzzer.** It's off by default. **BUZZER** under BEHAVIOR set to NEW ONLY gives one chirp for a device the board hasn't seen before, never at night (11 pm to 5 am, once the clock is set), never while the screen is dimmed, and never at boot.
 

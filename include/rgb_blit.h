@@ -1,4 +1,5 @@
-// SquachWatch-CYD — moving a frame into the CrowPanel 7's framebuffer.
+// SquachWatch-CYD — moving a frame into an RGB panel's framebuffer. Shared by
+// the CrowPanel 7 and the Freenove FNK0115Q (see rgb_board.h).
 //
 // The replacement for FramePush on this board. FramePush's transport pokes
 // the ESP32's SPI registers directly; there is no SPI in this display path,
@@ -14,8 +15,8 @@
 #pragma once
 #include <stdint.h>
 
-namespace CrowBlit {
-    // Builds the lookup table. After crowPanelBegin().
+namespace RgbBlit {
+    // Builds the lookup table. After rgbPanelBegin().
     void begin();
 
     // Forget what the panel shows; the next push sends every row.

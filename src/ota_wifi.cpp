@@ -1,7 +1,7 @@
 // SquachWatch-CYD — firmware updates over WiFi. See include/ota_wifi.h.
 #include "ota_wifi.h"
-#if defined(CROWPANEL7)
-#include "crowpanel7_backlight.h"
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+#include "rgb_backlight.h"
 #include "settings.h"
 #endif
 #include "security.h"
@@ -1013,13 +1013,14 @@ bool begin() {
     s_cancel = s_install = s_downloadStarted = false;
     s_rx = s_size = 0;
     WiFi.mode(WIFI_STA);
-#if defined(CROWPANEL7)
-    // The join and the download at full backlight browned this board out
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+    // The join and the download at full backlight browned the CrowPanel out
     // into a POWER ON reset (black box, 2026-09-23): a 7" backlight plus
-    // WiFi at 20 dBm plus BLE is more than a USB port reliably gives. The
-    // boot check already dims before its join (main.cpp); this is the flow
-    // the screen starts. 8.5 dBm is plenty for a network in the same flat.
-    CrowBL::set(24);
+    // WiFi at 20 dBm plus BLE is more than a USB port reliably gives, and
+    // the Freenove 5.0" is the same shape of load. The boot check already
+    // dims before its join (main.cpp); this is the flow the screen starts.
+    // 8.5 dBm is plenty for a network in the same flat.
+    RgbBL::set(24);
     WiFi.setTxPower(WIFI_POWER_8_5dBm);
 #endif
     // A saved network is used straight away. The list only appears when there
@@ -1038,8 +1039,8 @@ bool end() {
     s_cancel = true;
     WiFi.scanDelete();
     s_state = State::OFF;
-#if defined(CROWPANEL7)
-    CrowBL::set(Settings::brightness());   // the dim above, undone
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+    RgbBL::set(Settings::brightness());   // the dim above, undone
 #endif
     Serial.println("[ota] wifi update mode off");
     return false;
@@ -1203,7 +1204,7 @@ bool bootCheck(uint32_t budgetMs) {
     if (!s_n) return false;
     const uint32_t t0 = millis();
     WiFi.mode(WIFI_STA);
-#if defined(CROWPANEL7)
+#if defined(CROWPANEL7) || defined(FNK0115Q)
     WiFi.setTxPower(WIFI_POWER_8_5dBm);   // see begin(); the backlight is already down here
 #endif
     // More than one network saved: a quick scan says which are here, and the

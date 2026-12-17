@@ -55,6 +55,10 @@
   "chip": "esp32",
   "flash": "4MB"
  },
+ "fnk0115q": {
+  "chip": "esp32s3",
+  "flash": "16MB"
+ },
  "freenove-s3": {
   "chip": "esp32s3",
   "flash": "16MB"

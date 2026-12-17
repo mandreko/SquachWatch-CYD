@@ -41,8 +41,8 @@ for a core with bounce buffers or faster PSRAM, and twitches on this one.
 
 TFT_eSPI stays as the *type* the app draws through (`main.cpp` upcasts the
 sprite to `TFT_eSPI*`, which only works because the sprite derives from
-the device); `CrowPanelTFT` hides every method that would reach a bus and
-nothing is ever sent down one. `include/crowpanel7_display.h` has the
+the device); `RgbPanelTFT` hides every method that would reach a bus and
+nothing is ever sent down one. `include/rgb_display.h` has the
 full reasoning.
 
 ## Wiring and behavior

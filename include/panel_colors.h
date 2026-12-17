@@ -75,9 +75,9 @@ constexpr bool PANEL_NEEDS_INVERSION = false;
 // (non-inverted) polarity, matching the original CYD board this panel
 // shares a driver with.
 constexpr bool PANEL_NEEDS_INVERSION = false;
-#elif defined(CROWPANEL7)
+#elif defined(CROWPANEL7) || defined(FNK0115Q)
 // An RGB panel has no inversion register at all; Panel_RGB's invertDisplay()
-// is a no-op and CrowPanelTFT hides it. False keeps the XOR in the Settings
+// is a no-op and RgbPanelTFT hides it. False keeps the XOR in the Settings
 // handler meaningful rather than pretending a control exists.
 constexpr bool PANEL_NEEDS_INVERSION = false;
 #elif defined(TAB5)

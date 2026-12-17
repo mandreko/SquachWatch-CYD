@@ -1,6 +1,6 @@
 // SquachWatch-CYD — moving a frame into the Tab5's framebuffer.
 //
-// The CrowPanel's CrowBlit, with the quarter turn added. The app's 8-bit frame
+// The CrowPanel's RgbBlit, with the quarter turn added. The app's 8-bit frame
 // is landscape (640x360); the framebuffer is the glass as wired, 720 wide and
 // 1280 tall. One logical column becomes TAB5_SCALE native rows, written
 // sequentially (the cache-friendly direction for a buffer in PSRAM), and only

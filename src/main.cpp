@@ -22,17 +22,21 @@
 // it SQW_BOOT_POWEROFF 0: audio stays on SQW_SPEAKER, but the power-off path,
 // the power diary and the wake-restart all ride on SQW_BOOT_POWEROFF and so
 // compile out on the C5. detection.cpp's BOOT_STAGE follows the same flag.
-#if defined(CROWPANEL7)
-#include "crowpanel7_board.h"
-#include "crowpanel7_display.h"
-#include "crowpanel7_rgb.h"
-#include "crowpanel7_blit.h"
-#include "crowpanel7_backlight.h"
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+#include "rgb_board.h"          // CrowPanel 7 or Freenove FNK0115Q board facts
+#include "rgb_display.h"
+#include "rgb_panel.h"
+#include "rgb_blit.h"
+#include "rgb_backlight.h"
 #include "gt911_touch.h"
+#if defined(CROWPANEL7)
+// The helper MCU's buzzer and the bench probe exist on the CrowPanel only.
+// The Freenove 5.0" has a real speaker instead: sound.h's SQW_SPEAKER.
 #include "crowpanel7_probe.h"
 #include "crowpanel7_buzzer.h"
+#endif
 // The [frame] line's "rows" is whoever actually wrote them.
-#define SQW_PUSH_ROWS() CrowBlit::lastRows()
+#define SQW_PUSH_ROWS() RgbBlit::lastRows()
 #elif defined(TAB5)
 #include "tab5_board.h"
 #include "tab5_display.h"
@@ -101,7 +105,7 @@ static bool s_senseNoBleBoot = false;   // this boot skipped Bluetooth for it
 // calloc() of anything over CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL is served
 // from PSRAM on a PSRAM core, so the threshold is raised around the one
 // allocation. See the createSprite() calls below.
-#if (defined(CROWPANEL7) && CROWPANEL_FRAME_INTERNAL) || (defined(TAB5) && TAB5_FRAME_INTERNAL)
+#if ((defined(CROWPANEL7) || defined(FNK0115Q)) && CROWPANEL_FRAME_INTERNAL) || (defined(TAB5) && TAB5_FRAME_INTERNAL)
 #define SQW_FRAME_FORCE_INTERNAL 1
 #else
 #define SQW_FRAME_FORCE_INTERNAL 0
@@ -670,12 +674,12 @@ public:
 };
 
 // ---- Globals ----
-#if defined(CROWPANEL7)
+#if defined(CROWPANEL7) || defined(FNK0115Q)
 // Not a TFT_eSPI: an 800x480 RGB parallel panel driven by ESP-IDF's esp_lcd, wearing
 // TFT_eSPI's interface because `canvas` below upcasts the sprite to the
 // device type and only this hierarchy gives the two a common base. Nothing
 // is ever sent to an SPI display bus on this board -- see the header.
-CrowPanelTFT        tft;
+RgbPanelTFT        tft;
 #elif defined(TAB5)
 // Likewise not a TFT_eSPI: a MIPI-DSI panel driven by M5GFX, wearing the
 // library's interface for the same reason -- see tab5_display.h.
@@ -881,7 +885,7 @@ uint8_t             screenRotation = 1;
 // a Tab5 2026-11-30.
 // The Wio Tracker L2 Pro is fixed too, but its panel is portrait as wired:
 // it stays at 1, its landscape, as PR #170 ran it.
-#if defined(TAB5) || defined(CROWPANEL7) || defined(WIO_TRACKER_L2_PRO)
+#if defined(TAB5) || defined(CROWPANEL7) || defined(FNK0115Q) || defined(WIO_TRACKER_L2_PRO)
 #define SQW_FIXED_LANDSCAPE 1
 #endif
 // Timestamp of the last screen/rotation change — drives a brief CRT
@@ -964,7 +968,7 @@ static bool rawReadResistive(int16_t& a, int16_t& b);
 // (rotation 1). Not const: overwritten at boot if a saved calibration
 // exists (see loadOrDefaultCal()/TouchCal), and by the long-press
 // calibration flow (see checkCalibrationTrigger()).
-#if defined(CROWPANEL7)
+#if defined(CROWPANEL7) || defined(FNK0115Q)
 // The GT911 reports panel pixels, so these make initTouchFit()'s affine map a
 // plain divide by CROWPANEL_SCALE (2 here, 1 in the -native build) -- no
 // calibration is needed or wanted.
@@ -3113,7 +3117,7 @@ static bool readTouchRaw(int16_t& a, int16_t& b) {
 #if defined(SQW_SMALL)
     (void)a; (void)b;
     return false;   // no touch panel at all: the buttons drive it
-#elif defined(CROWPANEL7) || defined(CYD32C) || defined(CYD35C) || defined(TDECK_PLUS) || defined(WIO_TRACKER_L2_PRO)
+#elif defined(CROWPANEL7) || defined(FNK0115Q) || defined(CYD32C) || defined(CYD35C) || defined(TDECK_PLUS) || defined(WIO_TRACKER_L2_PRO)
     // The GT911 already reports panel pixels; TouchFit divides by the scale,
     // so nothing else differs.
     uint16_t x, y;
@@ -3332,9 +3336,12 @@ static bool s_screenDimmed = false;
 // Freenove 3.5", whose one button is GPIO0 like a CYD's.
 // Not the Waveshare C5: its BOOT is GPIO28, and GPIO0 is the I2C bus's SDA --
 // every byte of touch traffic would read as a press.
+// Not the Freenove 5.0" either: its BOOT would be GPIO0, but the vendor wiring
+// puts the I2S bit clock THERE (sound.cpp's PIN_BCK), so every played sample
+// would read as a press -- the board gets no BOOT button.
 // SQUACHSIM_BOOT is the browser emulator's drawn BOOT button (simBootPress
 // below); no board defines it.
-#if (defined(ESP32) && (!defined(SQW_S3) || defined(FREENOVE_S3_35) || defined(WIO_TRACKER_L2_PRO)) && !defined(CROWPANEL7) && !defined(TAB5) && !defined(WAVESHARE_C5) && !defined(ZLX_ESP32_2)) || defined(SQUACHSIM_BOOT)
+#if (defined(ESP32) && (!defined(SQW_S3) || defined(FREENOVE_S3_35) || defined(WIO_TRACKER_L2_PRO)) && !defined(CROWPANEL7) && !defined(FNK0115Q) && !defined(TAB5) && !defined(WAVESHARE_C5) && !defined(ZLX_ESP32_2)) || defined(SQUACHSIM_BOOT)
 #define SQW_BOOT_BTN 1
 #else
 #define SQW_BOOT_BTN 0
@@ -3472,11 +3479,13 @@ static void applyBrightness() {
         applyCpuClock();   // back to CPU CLOCK
     }
 #endif
-#if defined(CROWPANEL7)
-    // No backlight GPIO on this board: an STC8H1K28 helper MCU owns it and
-    // takes a bare I2C command byte on an inverted scale. CrowBL::set()
-    // keeps the firmware's own 0..255-with-255-brightest convention.
-    CrowBL::set(duty);
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+    // One seam, two backlights. The CrowPanel 7 has no backlight GPIO: an
+    // STC8H1K28 helper MCU owns it and takes a bare I2C command byte on an
+    // inverted scale. The Freenove 5.0" drives GPIO2 into an SY7200A's
+    // EN/PWM on LEDC. RgbBL::set() keeps the firmware's own
+    // 0..255-with-255-brightest convention over both.
+    RgbBL::set(duty);
 #elif defined(TAB5)
     // M5GFX's brightness: the backlight is a PWM pin it owns.
     Tab5Panel::backlight(duty);
@@ -3518,11 +3527,12 @@ static void applyBrightness() {
 // would be both wasteful and a good way to find a driver's re-entrancy bug.
 static uint16_t s_cpuMhzApplied = 240;
 // TERMINAL MODE at rest (see terminalRestBudgetUs): 80 MHz. Not on the Tab5
-// (a P4: other clocks) or the CrowPanel 7 (its RGB panel is fed by the CPU).
+// (a P4: other clocks) or the CrowPanel 7 and the Freenove 5.0" (their RGB
+// panels are fed by the CPU).
 static bool s_termRest = false;
 static void applyCpuClock() {
     uint16_t want = Settings::cpuMhz();
-#if !defined(TAB5) && !defined(CROWPANEL7)
+#if !defined(TAB5) && !defined(CROWPANEL7) && !defined(FNK0115Q)
     if (s_termRest && want > 80) want = 80;
 #endif
 #if defined(TWATCH_S3)
@@ -4092,7 +4102,7 @@ static void runTab5ScreenCheck(bool fromSettings) {
 static bool s_bootIntro = false;
 static bool s_introDirect = false;      // borrowing the frame and pushing straight out
 static uint32_t s_bootDrawn = 0;
-#if defined(TAB5) || defined(CROWPANEL7) || defined(FREENOVE_S3_35) || defined(WIO_TRACKER_L2_PRO)
+#if defined(TAB5) || defined(CROWPANEL7) || defined(FNK0115Q) || defined(FREENOVE_S3_35) || defined(WIO_TRACKER_L2_PRO)
 #define INTRO_FRAME_ONLY 1   // the panel is not on TFT_eSPI's bus: into the frame, or not at all
 #endif
 // PSRAM scratch for drawing into the frame: two strips and the bake. Not on
@@ -7048,7 +7058,7 @@ static void tab5RadioUpdatePrompt(bool forSensing = false) {
 #endif
 
 void setup() {
-#if defined(ARDUINO_ARCH_ESP32) && !defined(CROWPANEL7) && !defined(TAB5)
+#if defined(ARDUINO_ARCH_ESP32) && !defined(CROWPANEL7) && !defined(FNK0115Q) && !defined(TAB5)
     g_frameSprite = &frame;
 #endif
 #if SQW_BOOT_POWEROFF
@@ -7152,8 +7162,8 @@ void setup() {
 // same mistake as the LEDC attach further down, just earlier.
 // ... and not on the CrowPanel 7, where GPIO21 is the panel's BLUE-0 data
 // line. Driving it high before the panel driver claims it is a stripe down the
-// picture at best.
-#if !defined(AWOK) && !defined(RLPHANTOM) && !defined(RLPHANTOM_R) && !defined(SQW_S3) && !defined(CROWPANEL7) && !defined(CYD32C) && !defined(CYD35C) && !defined(TAB5) && !defined(WAVESHARE_C5) && !defined(WS_C5_35) && !defined(ZLX_ESP32_2) && !defined(CYD40)
+// picture at best. (Same story on the Freenove 5.0": GPIO21 is its RED-3.)
+#if !defined(AWOK) && !defined(RLPHANTOM) && !defined(RLPHANTOM_R) && !defined(SQW_S3) && !defined(CROWPANEL7) && !defined(FNK0115Q) && !defined(CYD32C) && !defined(CYD35C) && !defined(TAB5) && !defined(WAVESHARE_C5) && !defined(WS_C5_35) && !defined(ZLX_ESP32_2) && !defined(CYD40)
     pinMode(21, OUTPUT); digitalWrite(21, HIGH);
 #endif
 #if defined(WIO_TRACKER_L2_PRO)
@@ -7167,6 +7177,12 @@ void setup() {
     // command to the helper MCU, sent once Wire is up. GPIO27/32 are the same
     // OPI PSRAM lines the watch avoids, and every other candidate here is an
     // RGB data line.
+#elif defined(FNK0115Q)
+    // Nothing at all here too: the backlight is GPIO2 into the SY7200A's
+    // EN/PWM, and RgbBL::begin() attaches its LEDC when the panel comes up
+    // (tft.init(), just below). GPIO27/32 are the same OPI PSRAM lines the
+    // watch avoids, and every other candidate here is an RGB data line or
+    // the I2S amp's clock.
 #elif defined(TAB5)
     // Nothing: M5GFX owns the backlight pin, and 21/27/32 are somebody else's
     // on a P4.
@@ -7234,7 +7250,7 @@ void setup() {
     // and the measured frame period -- quiet, then with a flash write every
     // 20 ms in alternate three-second phases, which is what flash costs the
     // picture in numbers.
-    crowPanelTest();
+    rgbPanelTest();
 #endif
 
     // Load persisted settings before the first real pixel is drawn, so
@@ -7323,9 +7339,11 @@ void setup() {
 // TOUCH_CS on AWOK, and the capacitive controller's INTERRUPT line on the RL
 // Phantom. Driving a 5 kHz PWM onto either is the kind of fault that looks
 // like dead touch, which is exactly how it presented on the Phantom.
-#if defined(CROWPANEL7)
-    // No LEDC at all: the backlight is an I2C command byte. Claiming channels
-    // here would only take them away from something that has a pin.
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+    // No LEDC here: the CrowPanel's backlight is an I2C command byte, and the
+    // Freenove 5.0"'s is GPIO2, which RgbBL::begin() attaches (channel 0)
+    // when the panel comes up. Claiming channels here would only take them
+    // away from whoever has the pin.
 #elif defined(TAB5)
     // No LEDC here either: M5GFX set the backlight's PWM up with the panel.
 #elif defined(WIO_TRACKER_L2_PRO)
@@ -7405,8 +7423,8 @@ void setup() {
         // radio start below: WiFi's RF calibration plus a full backlight is
         // more than a weak USB port holds, and the first run of this check
         // browned the Phantom out into a second boot.
-#if defined(CROWPANEL7)
-        CrowBL::set(24);
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+        RgbBL::set(24);
 #elif defined(TAB5)
         Tab5Panel::backlight(24);
 #elif defined(WIO_TRACKER_L2_PRO)
@@ -7589,6 +7607,15 @@ void setup() {
     // buzzer a crash may have left sounding -- the helper keeps its state
     // across our reset. Not a boot beep.
     CrowBuzzer::begin();
+#elif defined(FNK0115Q)
+    // The GT911, polled: its physical INT line lands on IO18, which is the
+    // I2S LRCLK, so firmware never claims it (fnk0115q_board.h). Gt911::
+    // begin() pulses the reset -- with no INT line that is the whole wake --
+    // and tries both latch addresses, 0x5D and 0x14.
+    usingCapTouch = Gt911::begin();
+    Serial.println(usingCapTouch ? "Freenove 5.0\" -- GT911 capacitive touch answered."
+                                 : "Freenove 5.0\" -- GT911 did not answer; no touch.");
+    Sound::begin();                       // the NS4168 I2S amp; no codec to find
 #elif defined(TAB5)
     // The ST7123's own touch, through M5GFX, which brought it up with the
     // panel in tft.init().
@@ -7777,7 +7804,7 @@ void setup() {
         uint32_t windowStart = millis();
         while (millis() - windowStart < 1200) {
             int16_t a, b;
-#if defined(CROWPANEL7) || defined(CYD32C) || defined(CYD35C) || defined(SQW_SMALL) || defined(FREENOVE_S3_35) || defined(TDECK_PLUS) || defined(WIO_TRACKER_L2_PRO) || defined(TAB5) || defined(WAVESHARE_C5) || defined(WS_C5_35) || defined(FREENOVE_S3)
+#if defined(CROWPANEL7) || defined(FNK0115Q) || defined(CYD32C) || defined(CYD35C) || defined(SQW_SMALL) || defined(FREENOVE_S3_35) || defined(TDECK_PLUS) || defined(WIO_TRACKER_L2_PRO) || defined(TAB5) || defined(WAVESHARE_C5) || defined(WS_C5_35) || defined(FREENOVE_S3)
             // The GT911 (and the ST77922's touch, and the Waveshare C5's
             // FT6336) is neither of the two below; the two-way dispatch polled
             // a capacitive controller that is not on this bus, a hundred bus
@@ -7838,7 +7865,7 @@ void setup() {
     // injected against the compiled-in ranges -- a calibration screen would
     // just sit there waiting for a finger.
     initTouchFit();
-#if defined(ESP32) && !defined(CROWPANEL7) && !defined(SQW_SMALL) && !SQW_PUSH_QSPI && !defined(TAB5) && !defined(MEOWKIT)   // nothing to calibrate on a stick with no touch
+#if defined(ESP32) && !defined(CROWPANEL7) && !defined(FNK0115Q) && !defined(SQW_SMALL) && !SQW_PUSH_QSPI && !defined(TAB5) && !defined(MEOWKIT)   // nothing to calibrate on a stick with no touch
 #if defined(ES3N28P)
     // No touch panel answered: five targets nobody can tap, timing out on
     // every boot. A touch panel that did answer still gets them.
@@ -7851,7 +7878,7 @@ void setup() {
         runTouchCalibration();
     }
 #endif
-#if defined(CROWPANEL7) || defined(FREENOVE_S3_35) || defined(TAB5) || defined(MEOWKIT)
+#if defined(CROWPANEL7) || defined(FNK0115Q) || defined(FREENOVE_S3_35) || defined(TAB5) || defined(MEOWKIT)
     // Never on first boot here. The GT911 (and the ST77922's own touch, and
     // the MeowKit's FT6336)
     // reports panel pixels, so the compiled-in fit is already the identity
@@ -7866,7 +7893,7 @@ void setup() {
 
     // Seed the PRNG so the digital rain starts in a fresh-looking state
     // on every boot.
-#if defined(SQW_S3) || defined(CROWPANEL7) || defined(NM_CYD_C5) || defined(TAB5) || defined(ZLX_ESP32_2)
+#if defined(SQW_S3) || defined(CROWPANEL7) || defined(FNK0115Q) || defined(NM_CYD_C5) || defined(TAB5) || defined(ZLX_ESP32_2)
     // GPIO34 is not an ADC pin on an S3 (it is an octal PSRAM line on these
     // boards, the CrowPanel's N16R8 module included): analogRead() refuses
     // it and the seed was a constant. The hardware RNG instead -- before WiFi
@@ -7900,8 +7927,8 @@ void setup() {
     // browned out at exactly this point on every boot -- three seconds a
     // cycle, forever -- off any supply short of a powered hub. The backlight
     // is the one large load that nobody misses for a second at boot.
-#if defined(CROWPANEL7)
-    CrowBL::set(24);
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+    RgbBL::set(24);
 #elif defined(TAB5)
     Tab5Panel::backlight(24);
 #elif defined(WIO_TRACKER_L2_PRO)
@@ -8205,10 +8232,10 @@ static inline void pushFrame(int x, int y) {
     // viewport's size, not the buffer's, and cyd35 pushes through one.
 #if defined(CROWPANEL7)
     // No wire to overlap and no pushSprite fallback: the framebuffer is
-    // memory, and CrowBlit writes the changed rows straight into it, doing
+    // memory, and RgbBlit writes the changed rows straight into it, doing
     // the 8->16 bit conversion on the way. It declines only if the panel
     // never came up, in which case there is nowhere to put the frame at all.
-    CrowBlit::push(frame.buf(), frame.bufW(), frame.bufH(), x, y);
+    RgbBlit::push(frame.buf(), frame.bufW(), frame.bufH(), x, y);
 #elif defined(TAB5)
     // Same shape: the framebuffer is memory and Tab5Blit writes the changed
     // columns into it, turned landscape and doubled on the way.
@@ -9217,7 +9244,7 @@ static void chargeBacklight(uint8_t duty) {
 #if defined(WIO_TRACKER_L2_PRO)
     WioL2::backlight(duty);
 #elif defined(CROWPANEL7)
-    CrowBL::set(duty);
+    RgbBL::set(duty);
 #elif defined(TAB5)
     Tab5Panel::backlight(duty);
 #elif defined(WAVESHARE_C5)
@@ -14102,6 +14129,8 @@ void loop() {
             info.boardName = "freenove-s3-35 BETA";
 #elif defined(FREENOVE_S3_40)
             info.boardName = "freenove-s3-40";
+#elif defined(FNK0115Q)
+            info.boardName = "freenove-5.0 BETA";
 #elif defined(WS_C5_35)
             info.boardName = "Waveshare C5 3.5";
 #elif defined(ZLX_ESP32_2)

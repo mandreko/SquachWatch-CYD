@@ -1,4 +1,6 @@
-// SquachWatch-CYD — the CrowPanel 7's display driver: ESP-IDF's own RGB panel.
+// SquachWatch-CYD — the RGB panels' display driver: ESP-IDF's own RGB panel.
+// Shared by the CrowPanel 7 and the Freenove FNK0115Q; the board's pins and
+// timings come from rgb_board.h, which picks the board header.
 //
 // WHY NOT LovyanGFX (which this port ran first)
 //
@@ -27,26 +29,27 @@
 // -- the public API, which also writes the cache back for PSRAM, so no
 // private struct of the driver is touched and no library needs patching.
 //
-// Pins and timings: include/crowpanel7_board.h, measured on the board and
-// checked against Elecrow's wiki, ESPHome YAML and Arduino examples.
+// Pins and timings: the board header rgb_board.h picks -- measured on the
+// boards and checked against the makers' own docs (Elecrow's wiki, ESPHome
+// YAML and Arduino examples; Freenove's sketches and FNK0115Q documentation).
 #pragma once
 #include <stdint.h>
-#include "crowpanel7_board.h"
+#include "rgb_board.h"   // CrowPanel 7 or Freenove FNK0115Q board facts
 
 // Brings the panel up. False means esp_lcd could not allocate the 750 KiB
 // framebuffer, which on this board means PSRAM is not in OPI mode.
-bool crowPanelBegin();
-bool crowPanelUp();
+bool rgbPanelBegin();
+bool rgbPanelUp();
 
 // Writes n whole panel rows starting at panel row y from RGB565 data laid
 // out n*PANEL_W long. Handles the PSRAM cache write-back.
-void crowPanelWriteRows(int y, int n, const uint16_t* data);
+void rgbPanelWriteRows(int y, int n, const uint16_t* data);
 
 // Writes a w*h RGB565 block at panel x,y.
-void crowPanelWriteRect(int x, int y, int w, int h, const uint16_t* data);
+void rgbPanelWriteRect(int x, int y, int w, int h, const uint16_t* data);
 
 // Fills a panel rectangle with one colour (a staging line, then rows).
-void crowPanelFillRect(int x, int y, int w, int h, uint16_t color);
+void rgbPanelFillRect(int x, int y, int w, int h, uint16_t color);
 
 // Measured VSYNC period: reads the pin the LCD peripheral drives.
 void     crowVsyncWatchBegin();
@@ -57,5 +60,5 @@ void     crowVsyncStats(uint32_t& lo, uint32_t& hi, uint32_t& n);
 #if defined(CROWPANEL7_PANELTEST)
 // Bring-up: colour bars, a 1-px grid, the frame-period spread quiet vs.
 // writing flash. Does not return.
-void crowPanelTest();
+void rgbPanelTest();
 #endif

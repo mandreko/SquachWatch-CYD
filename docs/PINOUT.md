@@ -232,6 +232,61 @@ The console is the USB, so UART0 is free. The firmware tries 115200, 9600 and
 38400 baud until a sentence parses. The **GPS** label in the top bar shows,
 in red, only while there is a fix.
 
+## Freenove ESP32-S3 Display 5.0" (FNK0115Q) — `[env:fnk0115q]`
+
+Not a CYD, and not the 2.8" board grown up: an **ESP32-S3R8** (N16R8: 16 MB
+flash, 8 MB octal PSRAM) behind an 800x480 RGB-parallel IPS panel with a
+GT911 capacitive touch controller and an NS4168 I2S speaker amp. The panel
+is not on SPI at all — it is the CrowPanel's arrangement — and the USB-C
+reaches UART0 through a CH340C, so there is no native USB. Pins from
+Freenove's own sketches and the FNK0115Q docs, checked against their
+schematic; `include/fnk0115q_board.h` carries them. Board notes in
+[FNK0115Q.md](FNK0115Q.md).
+
+### Panel (800x480 RGB565 parallel) — esp_lcd, not SPI
+
+| Signal | GPIO |
+|---|---|
+| B0..B4 | 8, 3, 46, 9, 1 |
+| G0..G5 | 5, 6, 7, 15, 16, 4 |
+| R0..R4 | 45, 48, 47, 21, 14 |
+| DE / VSYNC / HSYNC / PCLK | 40 / 41 / 39 / 42 |
+
+13 MHz pixel clock (Freenove's number for this panel), latched on the
+falling edge, porches 4/4/8 both axes. The frame is drawn at 400x240 in
+internal RAM and blitted doubled; see FNK0115Q.md.
+
+### Touch (GT911) — I2C, address 0x5D or 0x14
+
+| Signal | GPIO |
+|---|---|
+| SDA    | 19   |
+| SCL    | 20   |
+| RST    | 38   |
+| INT    | — (physically on IO18, the audio LRCLK: deliberately unclaimed, the driver polls) |
+
+### Audio (NS4168) — I2S, no codec
+
+| Signal | GPIO |
+|---|---|
+| BCLK   | 0 (shared with BOOT, Freenove's own wiring) |
+| LRCLK  | 18 (the GT911's INT line lands here — see above) |
+| DOUT   | 17 |
+
+No MCLK and no amp-enable pin: the NS4168's channel and enable straps are
+hard-tied by a divider on the board, and it quiets when the I2S clocks stop.
+
+### Everything else
+
+| What | GPIO |
+|---|---|
+| Backlight — SY7200A boost driver's EN/PWM, LEDC 5 kHz | 2 |
+| BOOT button | 0 (shared with the amp's BCLK) |
+| Status light | none on the board |
+| SD card | none on the board |
+
+Not usable on this module: GPIO 33-37 are the octal PSRAM's own lines.
+
 ## Marauder V8 (justcallmekoko) — `[env:marauder-v8]`
 
 An ESP32-C5 (8 MB flash, 4 MB PSRAM) behind a CP210x. Marauder's own V8

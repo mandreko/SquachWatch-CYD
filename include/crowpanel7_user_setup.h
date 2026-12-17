@@ -4,7 +4,7 @@
 // This board has no SPI display bus. TFT_eSPI is kept on this board purely as
 // a TYPE — the app upcasts its off-screen sprite to TFT_eSPI* (src/main.cpp's
 // `canvas`), so the sprite and the device must share a base class, and only
-// TFT_eSPI's hierarchy gives that. CrowPanelTFT (crowpanel7_display.h) hides
+// TFT_eSPI's hierarchy gives that. RgbPanelTFT (rgb_display.h) hides
 // every method that would reach a bus, and ESP-IDF's esp_lcd RGB driver drives
 // the actual panel underneath. tft.init() is never allowed to run, so no initialisation
 // sequence is ever emitted and none of the pins below are ever touched.

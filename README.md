@@ -143,6 +143,7 @@ answer is in [docs/FAQ.md](docs/FAQ.md).
 | Freenove ESP32-S3 4.0" — FNK0104S | BETA (build it yourself) | The 2.8"'s board with a 320×480 ST7796: `pio run -e freenove-s3-40 -t upload`. Not on the flasher yet |
 | Freenove ESP32-S3 3.5" — FNK0104N | BETA | The black 3.5": a 320×480 panel on its own QSPI driver, capacitive touch, SDMMC card slot, WS2812 light, battery connector. Big text, and pets at double size |
 | Elecrow CrowPanel Advance 7.0 | BETA | 800×480, drawn at 400×240 doubled on purpose. Has a buzzer, silent unless you switch it on. [docs/CROWPANEL7.md](docs/CROWPANEL7.md) |
+| Freenove ESP32-S3 Display 5.0" — FNK0115Q | BETA, test list (?lab=1) | 800×480 RGB panel, GT911 capacitive touch, NS4168 speaker. The CrowPanel's stack on Freenove's pins. On the flasher's test list until a unit has been benched and confirmed; `pio run -e fnk0115q -t upload` works too. [docs/FNK0115Q.md](docs/FNK0115Q.md) |
 | RockBase NM-CYD-C5 | Yes | The 2.8" CYD's glass on an ESP32-C5, the first RISC-V chip here. Scans **5 GHz** too (WIFI BANDS in Settings). [docs/NM-CYD-C5.md](docs/NM-CYD-C5.md) |
 | Marauder V8 (justcallmekoko) | Yes | The ESP32-C5 Marauder: 2.8" screen, GPS for **wardriving** to the SD card (a WiGLE file), and a battery gauge. Scans 5 GHz too |
 | Waveshare ESP32-C5-Touch-LCD-3.5 | BETA (build it yourself) | An ESP32-C5 with a 3.5" 320×480 capacitive touchscreen, speaker and battery. Scans 5 GHz too. `pio run -e ws-c5-35 -t upload`, or `ws-c5-35-gps` with Waveshare's LC76G GPS on the header. [docs/WAVESHARE-C5-35.md](docs/WAVESHARE-C5-35.md) |
@@ -992,6 +993,7 @@ SquachWatch-CYD/
 │   ├── PINOUT.md                 (CYD pin map)
 │   ├── DETECTIONS.md             (per-signature provenance)
 │   ├── CROWPANEL7.md             (the 7" CrowPanel: setup and testing)
+│   ├── FNK0115Q.md               (the Freenove 5.0" RGB panel: pins, audio, touch)
 │   ├── NM-CYD-C5.md              (the ESP32-C5 board: esptool route, every pin)
 │   ├── TAB5.md                   (the M5Stack Tab5: P4 + C6, the radio link, status)
 │   ├── CROWPANEL-P4.md           (the 10.1" CrowPanel P4: the Tab5 build on a GT911 panel, radio pins)

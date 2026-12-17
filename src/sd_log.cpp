@@ -91,6 +91,11 @@ bool SdLog::begin() {
 #if defined(TWATCH_S3) || (defined(SQW_SMALL) && !defined(CARDPUTER_ADV))   // the Cardputer's slot: see below
     return false;   // no card slot; GPIO19/20 are the S3's USB pins
 #endif
+#if defined(FNK0115Q)
+    // No card slot on this board at all: the Freenove 5.0" is display, touch
+    // and speaker, and nothing else.
+    return false;
+#endif
 #if defined(CROWPANEL7)
     // A slot, but not brought up in this port: it shares GPIO 4/5/6 with the
     // I2S amplifier behind a switch on the board (K1), and the tested unit

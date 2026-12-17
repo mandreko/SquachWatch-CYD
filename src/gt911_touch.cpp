@@ -1,10 +1,19 @@
-#if defined(CROWPANEL7) || defined(CYD32C) || defined(CYD35C) || defined(TDECK_PLUS) || defined(WIO_TRACKER_L2_PRO) || defined(CROWPANEL_P4)
+#if defined(CROWPANEL7) || defined(FNK0115Q) || defined(CYD32C) || defined(CYD35C) || defined(TDECK_PLUS) || defined(WIO_TRACKER_L2_PRO) || defined(CROWPANEL_P4)
 #include "gt911_touch.h"
 #include <Arduino.h>
 #include <Wire.h>
-#if defined(CROWPANEL7)
+#if defined(FNK0115Q)
+// The Freenove FNK0115Q (5.0" IPS), from the board header so the pins live in
+// one place: SDA 19, SCL 20, reset 38, and INT deliberately -1. The physical
+// INT line lands on IO18, which is the I2S LRCLK (sound.cpp), so claiming it
+// here would silence the speaker; the vendor's own sketch polls the chip
+// instead (TOUCH_GT911_INT -1) and so does this. With INT floating at
+// power-on the controller latches 0x14, not 0x5D -- identify() tries both, so
+// nothing depends on which one it took.
+#include "fnk0115q_board.h"
+#elif defined(CROWPANEL7)
 #include "crowpanel7_board.h"
-#include "crowpanel7_backlight.h"
+#include "rgb_backlight.h"
 #elif defined(CROWPANEL_P4)
 #define PIN_I2C_SDA    45
 #define PIN_I2C_SCL    46
@@ -108,6 +117,15 @@ static void wake() {
     // left as the chip's output.
     pinMode(PIN_TOUCH_INT, INPUT);
     delay(20);
+#elif defined(FNK0115Q)
+    // No helper to ask and no INT line in firmware: the Goodix reset is the
+    // whole wake. INT low across the release would latch 0x5D, but INT is not
+    // here, so the chip latches 0x14 and identify() finds it there.
+    pinMode(PIN_TOUCH_RST, OUTPUT);
+    digitalWrite(PIN_TOUCH_RST, LOW);
+    delay(11);
+    digitalWrite(PIN_TOUCH_RST, HIGH);
+    delay(60);
 #elif defined(CYD32C) || defined(CYD35C) || defined(CROWPANEL_P4)
     // Goodix's own power-on sequence: INT low across the release of reset
     // latches 0x5D, then INT goes back to being the chip's output.
@@ -123,7 +141,7 @@ static void wake() {
 #else
     for (uint8_t attempt = 0; attempt < 6; attempt++) {
         if (i2cPresent(GT911_ADDR_A)) return;
-        CrowBL::begin();
+        RgbBL::begin();
         Wire.beginTransmission(STC8_ADDR);
         Wire.write((uint8_t)STC8_TOUCH_WAKE);
         Wire.endTransmission();
@@ -154,7 +172,7 @@ bool begin() {
     Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, I2C_HZ);
     delay(20);
 #if defined(CROWPANEL7)
-    CrowBL::begin();
+    RgbBL::begin();
 #endif
     wake();
     if (!identify()) {

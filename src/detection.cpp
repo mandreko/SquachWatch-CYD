@@ -3203,11 +3203,11 @@ void DetectionEngine::drainBlackBox(uint32_t now) {
     // every four. The ring only holds eighteen hundred sightings, so nothing
     // real is lost by capping it -- and a crowded festival stops wearing the
     // flash out at a hundred times the rate an ordinary day does.
-#if defined(CROWPANEL7)
-    // Sparser still on the CrowPanel, for the reason in saveLifetime(): each
-    // record is a flash write and a visible step. Two in a burst, then one
-    // every thirty seconds; the queue holds the rest and the ring keeps the
-    // same eighteen hundred sightings either way.
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+    // Sparser still on the RGB-panel boards, for the reason in saveLifetime():
+    // each record is a flash write and a visible step. Two in a burst, then
+    // one every thirty seconds; the queue holds the rest and the ring keeps
+    // the same eighteen hundred sightings either way.
     static const uint8_t  BURST = 2;
     static const uint32_t EVERY = 30000;
 #else

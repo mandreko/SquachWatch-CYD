@@ -1,13 +1,13 @@
-#if defined(CROWPANEL7)
-#include "crowpanel7_blit.h"
-#include "crowpanel7_rgb.h"
-#include "crowpanel7_board.h"
+#if defined(CROWPANEL7) || defined(FNK0115Q)
+#include "rgb_blit.h"
+#include "rgb_panel.h"
+#include "rgb_board.h"
 #include "frame_push.h"
 #include <Arduino.h>
 #include <esp_heap_caps.h>
 #include <string.h>
 
-namespace CrowBlit {
+namespace RgbBlit {
 namespace {
 
 // RGB332 -> RGB565 in MEMORY order. FramePush::rgb332Wire() returns SPI WIRE
@@ -78,7 +78,7 @@ void invalidate() { s_valid = false; }
 int32_t lastRows() { return s_lastRows; }
 
 bool push(const uint8_t* src, int32_t w, int32_t h, int32_t x, int32_t y) {
-    if (!crowPanelUp() || !src || !s_lutReady) return false;
+    if (!rgbPanelUp() || !src || !s_lutReady) return false;
     if (h > MAX_ROWS) return false;
     if (src != s_lastSrc || w != s_lastW || h != s_lastH) {
         s_valid = false;
@@ -93,7 +93,7 @@ bool push(const uint8_t* src, int32_t w, int32_t h, int32_t x, int32_t y) {
     int staged = 0;              // stage rows filled
     int stageY = -1;             // panel row the staging block starts at
     auto flush = [&]() {
-        if (staged > 0) { crowPanelWriteRows(stageY, staged, s_stage); rows += staged; }
+        if (staged > 0) { rgbPanelWriteRows(stageY, staged, s_stage); rows += staged; }
         staged = 0; stageY = -1;
     };
     for (int32_t r = 0; r < h; r++) {
@@ -114,5 +114,5 @@ bool push(const uint8_t* src, int32_t w, int32_t h, int32_t x, int32_t y) {
     return true;
 }
 
-}  // namespace CrowBlit
+}  // namespace RgbBlit
 #endif

@@ -81,6 +81,15 @@ static const int PIN_AMP = -1;
 static const int PIN_MCK = -1, PIN_BCK = 7, PIN_WS = 5, PIN_DOUT = 6;
 static const int PIN_AMP = -1;
 #define SOUND_NO_CODEC 1
+#elif defined(FNK0115Q)
+// The Freenove FNK0115Q (5.0" IPS): an NS4168 class-D amp straight on I2S
+// (the vendor's music.h: BCLK 0, LRCLK 18, SDATA 17). No codec, no master
+// clock, and no enable pin: the amp's channel and enable straps are hard-tied
+// by a divider on the board, and it quiets when the I2S clocks stop. BCLK on
+// GPIO0 is the vendor's own wiring (shared with BOOT) -- see fnk0115q_board.h.
+static const int PIN_MCK = -1, PIN_BCK = 0, PIN_WS = 18, PIN_DOUT = 17;
+static const int PIN_AMP = -1;
+#define SOUND_NO_CODEC 1
 #elif defined(MEOWKIT)
 // The MeowKit-S3: an ES8311 at 0x18 on the shared I2C bus with a master
 // clock, like the Freenove's, into an NS4150B amp whose enable is the PCA9557

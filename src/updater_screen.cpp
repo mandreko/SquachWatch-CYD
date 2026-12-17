@@ -31,7 +31,7 @@ TFT_eSPI* s_tft = nullptr;
 #ifndef UPD_MAXW
 #if defined(TAB5)
 #define UPD_MAXW 1280
-#elif defined(CROWPANEL7)
+#elif defined(CROWPANEL7) || defined(FNK0115Q)   // both 800-wide RGB panels
 #define UPD_MAXW 800
 #else
 #define UPD_MAXW 480

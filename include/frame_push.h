@@ -41,8 +41,8 @@ class TFT_eSPI;
 // by hand -- the library's own end-of-transfer callback puts the engine
 // back the way its register writes expect. The T-Watch, StickS3 and
 // Cardputer stay on pushSprite() until each has been measured on that
-// route. And not the CrowPanel 7, which has no SPI display at all: CrowBlit
-// writes rows into its RGB framebuffer (crowpanel7_blit.h).
+// route. And not the CrowPanel 7, which has no SPI display at all: RgbBlit
+// writes rows into its RGB framebuffer (rgb_blit.h).
 #if defined(ARDUINO_ARCH_ESP32) && (defined(FREENOVE_S3_35) || defined(WIO_TRACKER_L2_PRO))
   // The Freenove 3.5": no SPI panel at all. The same hashing, spans and
   // push task, but every span goes to the ST77922 over its four-lane QSPI
@@ -59,7 +59,7 @@ class TFT_eSPI;
   #define SQW_FRAME_PUSH    1
   #define SQW_PUSH_DMA_ONLY 1
   #define SQW_PUSH_QSPI     0
-#elif defined(ARDUINO_ARCH_ESP32) && !defined(SQW_S3) && !defined(CROWPANEL7) && !defined(TAB5)
+#elif defined(ARDUINO_ARCH_ESP32) && !defined(SQW_S3) && !defined(CROWPANEL7) && !defined(FNK0115Q) && !defined(TAB5)
   #define SQW_FRAME_PUSH    1
   #define SQW_PUSH_DMA_ONLY 0
   #define SQW_PUSH_QSPI     0

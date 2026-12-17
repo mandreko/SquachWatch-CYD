@@ -81,6 +81,7 @@ web flasher offers:
 | `freenove-s3-gps-40mhz` | The GPS build with the screen at 40 MHz: the flasher's default for the GPS row, as for the plain 2.8" |
 | `freenove-s3-35` | Freenove ESP32-S3 3.5", FNK0104N (BETA) |
 | `crowpanel7` | Elecrow CrowPanel Advance 7.0 (BETA) — see below |
+| `fnk0115q` | Freenove ESP32-S3 Display 5.0", FNK0115Q (BETA) — see below |
 | `nm-cyd-c5` | RockBase NM-CYD-C5, ESP32-C5 — see [NM-CYD-C5](NM-CYD-C5.md) |
 | `marauder-v8` | Marauder V8 (justcallmekoko), ESP32-C5 |
 | `tdeck-plus` | LilyGo T-Deck Plus |
@@ -193,6 +194,25 @@ reports panel pixels. Power it from a supply that gives two amps -- the
 panel's backlight plus WiFi joining a network browned a unit out on a
 laptop port. See [CrowPanel notes](CROWPANEL7.md) for the pin map, why it
 draws 400×240 doubled, and what has and has not been tested.
+
+## Freenove ESP32-S3 Display 5.0" (ESP32-S3, 800×480 RGB)
+
+Its own target, and the CrowPanel's drawing stack on Freenove's pins. It is
+on the web flasher's test list (`?lab=1`) until a unit has been benched;
+from source:
+
+```sh
+pio run -e fnk0115q
+pio run -e fnk0115q -t upload
+pio device monitor -b 115200
+```
+
+The console is a real UART through a CH340C; there is no native USB. No
+touch calibration on first boot: the GT911 reports panel pixels. It has a
+speaker (the SOUND row in Settings), no SD slot and no status light. Same
+two-amps power advice as the CrowPanel. See [FNK0115Q notes](FNK0115Q.md)
+for the pin map, the deliberately unclaimed GT911 interrupt line, and what
+has and has not been tested.
 
 ## Troubleshooting
 

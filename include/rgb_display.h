@@ -1,4 +1,5 @@
-// SquachWatch-CYD — the seam between the app and the CrowPanel 7's RGB panel.
+// SquachWatch-CYD — the seam between the app and an RGB panel. Shared by the
+// CrowPanel 7 and the Freenove FNK0115Q (see rgb_board.h).
 //
 // WHY THIS IS A TFT_eSPI SUBCLASS AND NOT A LovyanGFX OBJECT
 //
@@ -18,22 +19,22 @@
 // inert (pure member initialisation — no pinMode, no SPI.begin, no register
 // write), every hot drawing method is virtual so a subclass can intercept it,
 // and the sprite never reaches the parent's bus except in pushSprite(), which
-// this board never calls. ESP-IDF's esp_lcd RGB driver (crowpanel7_rgb.h)
+// this board never calls. ESP-IDF's esp_lcd RGB driver (rgb_panel.h)
 // drives the panel underneath.
 //
 // The practical upshot: the app renders into its 8-bit sprite exactly as it
-// does on every other board, and CrowBlit moves that sprite into the RGB
+// does on every other board, and RgbBlit moves that sprite into the RGB
 // framebuffer. The methods below exist to make sure that if anything ever
 // draws straight to `tft` instead, it lands on the panel rather than in a
 // silent write to a bus that is not there.
 #pragma once
 
 #include <TFT_eSPI.h>
-#include "crowpanel7_board.h"
+#include "rgb_board.h"   // CrowPanel 7 or Freenove FNK0115Q board facts
 
-class CrowPanelTFT : public TFT_eSPI {
+class RgbPanelTFT : public TFT_eSPI {
 public:
-    CrowPanelTFT() : TFT_eSPI(SQW_LOGICAL_W, SQW_LOGICAL_H) {}
+    RgbPanelTFT() : TFT_eSPI(SQW_LOGICAL_W, SQW_LOGICAL_H) {}
 
     // ---- hidden, not overridden -------------------------------------------
     // These are non-virtual in the base and are only ever called by name on
